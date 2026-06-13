@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -53,6 +54,10 @@ func run(debug bool) error {
 	if err != nil {
 		logger.Error("loading aws profiles", "error", err)
 		return err
+	}
+
+	if len(profiles) == 0 {
+		return errors.New("no profiles found in your aws config")
 	}
 
 	chosen, err := tui.Select(profiles)
