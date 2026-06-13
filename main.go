@@ -47,7 +47,15 @@ func run() error {
 		return nil // user cancelled (q/ctrl+c) → exit quietly, no login, no print
 	}
 
-	sso.Login(chosen.Name)
+	if sso.HasValidSession(chosen.Name) {
+		logger.Info("session still valid, skipping login", "profile", chosen.Name)
+	} else if err := sso.Login(chosen.Name); err != nil {
+		return fmt.Errorf("log in: %w", err)
+	}
+
+	// Print the chosen profile to stdout (the TUI renders to stderr) so a shell
+	// wrapper can capture it and export AWS_PROFILE in the parent shell.
+	fmt.Println(chosen.Name)
 
 	return nil
 }

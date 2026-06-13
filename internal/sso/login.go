@@ -11,3 +11,9 @@ func Login(profile string) error {
 
 	return awscli.SSOLogin(profile)
 }
+
+// HasValidSession reports whether the given profile already has working
+// credentials, so the caller can skip an unnecessary SSO login.
+func HasValidSession(profile string) bool {
+	return awscli.HasValidSession(profile)
+}

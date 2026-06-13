@@ -17,6 +17,16 @@ func Require() error {
 	return nil
 }
 
+// HasValidSession reports whether the given profile currently has working
+// credentials. It runs "aws sts get-caller-identity" silently and treats a
+// clean exit as a valid session; any non-zero exit (expired or missing SSO
+// token) reports false.
+func HasValidSession(profile string) bool {
+	cmd := exec.Command("aws", "sts", "get-caller-identity", "--profile", profile)
+
+	return cmd.Run() == nil
+}
+
 // SSOLogin performs the sso login with the aws cli.
 func SSOLogin(profile string) error {
 	cmd := exec.Command("aws", "sso", "login", "--profile", profile)
