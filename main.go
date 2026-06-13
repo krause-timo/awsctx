@@ -61,7 +61,7 @@ func run(debug bool) error {
 	}
 
 	if chosen == nil {
-		return nil // user cancelled (q/ctrl+c) → exit quietly, no login, no print
+		return nil // user cancelled (ctrl+c) → exit quietly, no login, no print
 	}
 
 	if sso.HasValidSession(chosen.Name) {

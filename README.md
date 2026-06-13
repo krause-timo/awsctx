@@ -48,3 +48,20 @@ awsctx
 Pick a profile and `AWS_PROFILE` is set in your current shell. Tools that read
 the standard AWS credential chain — the AWS CLI, the SDKs, and Terraform — will
 resolve credentials from your cached SSO token automatically.
+
+## Controls
+
+- **Type** to filter the list (no need to press `/` first).
+- **↑ / ↓** move between profiles.
+- **Enter** selects the highlighted profile.
+- **Esc** clears the filter; **Ctrl-C** quits without choosing.
+
+## Debugging
+
+Pass `-debug` to write a log to `awsctx.log` in the current directory:
+
+```sh
+awsctx -debug
+```
+
+Without the flag, no log file is written.
