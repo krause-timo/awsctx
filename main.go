@@ -2,7 +2,9 @@
 package main
 
 import (
+	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 
@@ -13,24 +15,39 @@ import (
 
 // main runs the program and reports any error to stderr with a non-zero exit code.
 func main() {
-	if err := run(); err != nil {
+	debug := flag.Bool("debug", false, "write a debug log to awsctx.log in the current directory")
+	flag.Parse()
+
+	if err := run(*debug); err != nil {
 		fmt.Fprintln(os.Stderr, "awsctx:", err)
 		os.Exit(1)
 	}
 }
 
-// run loads the AWS profiles, lets the user pick one via the TUI, and logs in to it.
-func run() error {
-	logFile, err := os.Create("awsctx.log")
-
-	if err != nil {
-		return fmt.Errorf("creating log file: %w", err)
+// newLogger returns a structured logger and a matching cleanup function. With
+// debug enabled it writes to awsctx.log in the current directory; otherwise it
+// discards all output and the cleanup is a no-op.
+func newLogger(debug bool) (*slog.Logger, func() error, error) {
+	if !debug {
+		return slog.New(slog.NewTextHandler(io.Discard, nil)), func() error { return nil }, nil
 	}
 
-	defer logFile.Close()
+	logFile, err := os.Create("awsctx.log")
+	if err != nil {
+		return nil, nil, fmt.Errorf("creating log file: %w", err)
+	}
 
-	handler := slog.NewTextHandler(logFile, nil)
-	logger := slog.New(handler)
+	return slog.New(slog.NewTextHandler(logFile, nil)), logFile.Close, nil
+}
+
+// run loads the AWS profiles, lets the user pick one via the TUI, and logs in to it.
+func run(debug bool) error {
+	logger, closeLog, err := newLogger(debug)
+	if err != nil {
+		return err
+	}
+
+	defer closeLog()
 
 	profiles, err := config.Profiles()
 	if err != nil {

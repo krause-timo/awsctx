@@ -30,7 +30,7 @@ to your `~/.zshrc` (or `~/.bashrc`):
 ```sh
 awsctx() {
   local profile
-  profile="$(command awsctx)" || return
+  profile="$(command awsctx "$@")" || return
   [ -n "$profile" ] && export AWS_PROFILE="$profile"
 }
 ```
