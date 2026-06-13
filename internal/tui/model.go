@@ -40,6 +40,13 @@ func initialModel(profiles []config.Profile) model {
 	ls := list.New(items, delegate, 0, 0)
 	ls.Title = "Select AWS profile"
 
+	// Navigate with the arrow keys only, freeing j/k (and every other letter) to be
+	// typed into the filter. See Update for the type-to-filter behavior.
+	ls.KeyMap.CursorUp.SetKeys("up")
+	ls.KeyMap.CursorUp.SetHelp("↑", "up")
+	ls.KeyMap.CursorDown.SetKeys("down")
+	ls.KeyMap.CursorDown.SetHelp("↓", "down")
+
 	return model{list: ls}
 }
 

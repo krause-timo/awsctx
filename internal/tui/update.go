@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
@@ -18,13 +19,22 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
 		}
-		if msg.String() == "enter" {
+		// While the user is typing a filter, enter belongs to the list (it applies
+		// the filter); only treat enter as "confirm this profile" otherwise.
+		if msg.String() == "enter" && m.list.FilterState() != list.Filtering {
 			selected, ok := m.list.SelectedItem().(item)
 			if !ok {
 				return m, nil
 			}
 			m.choice = &selected.profile
 			return m, tea.Quit
+		}
+		// Type-to-filter: any printable key starts filtering without pressing "/"
+		// first, then falls through so the keystroke reaches the filter input.
+		// msg.Text is non-empty only for printable characters, so arrows and
+		// control keys are left to navigate as normal.
+		if msg.Text != "" && m.list.FilterState() != list.Filtering {
+			m.list.SetFilterState(list.Filtering)
 		}
 	case tea.WindowSizeMsg:
 		h, v := docStyle.GetFrameSize()
