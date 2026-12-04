@@ -31,7 +31,7 @@ func HasValidSession(profile string) bool {
 func SSOLogin(profile string) error {
 	cmd := exec.Command("aws", "sso", "login", "--profile", profile)
 	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
+	cmd.Stdout = os.Stderr // stdout is reserved for the chosen profile name
 	cmd.Stderr = os.Stderr
 
 	err := cmd.Run()
