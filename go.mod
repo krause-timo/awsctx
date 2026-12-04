@@ -6,7 +6,7 @@ require (
 	charm.land/bubbles/v2 v2.2.2
 	charm.land/bubbletea/v2 v2.1.1
 	charm.land/lipgloss/v2 v2.0.6
-	gopkg.in/ini.v1 v1.67.2
+	gopkg.in/ini.v1 v1.68.0
 )
 
 require (
