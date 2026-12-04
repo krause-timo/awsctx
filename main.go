@@ -48,7 +48,7 @@ func run(debug bool) error {
 		return err
 	}
 
-	defer closeLog()
+	defer func() { _ = closeLog() }() // a failed log close must not mask the run result
 
 	profiles, err := config.Profiles()
 	if err != nil {

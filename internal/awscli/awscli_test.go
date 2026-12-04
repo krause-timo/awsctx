@@ -44,8 +44,13 @@ func captureOutput(t *testing.T, fn func()) (stdout, stderr string) {
 	fn()
 
 	os.Stdout, os.Stderr = realStdout, realStderr
-	outWriter.Close()
-	errWriter.Close()
+	if err := outWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := errWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	outBytes, _ := io.ReadAll(outReader)
 	errBytes, _ := io.ReadAll(errReader)

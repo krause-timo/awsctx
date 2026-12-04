@@ -28,7 +28,7 @@ func Profiles() ([]Profile, error) {
 		return nil, fmt.Errorf("opening config file: %w", err)
 
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }() // read-only, a close error is not actionable
 
 	profiles, err := parseProfiles(file)
 	if err != nil {
